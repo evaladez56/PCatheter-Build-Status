@@ -15,10 +15,10 @@
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             min-height: 100vh;
-            padding: 20px;
+            padding: 64px 20px 20px 56px;
             display: flex;
-            justify-content: center;
-            align-items: flex-start;
+            flex-direction: column;
+            align-items: center;
         }
 
         .container {
@@ -119,6 +119,80 @@
             max-width: 600px;
         }
 
+        .units-drawer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            width: 460px;
+            max-width: 90vw;
+            display: flex;
+            z-index: 1000;
+            transform: translateX(calc(-100% + 36px));
+            transition: transform 0.25s ease;
+            filter: drop-shadow(4px 0 12px rgba(0, 0, 0, 0.3));
+        }
+
+        .units-drawer:hover,
+        .units-drawer.open {
+            transform: translateX(0);
+        }
+
+        .units-drawer.force-closed {
+            transform: translateX(calc(-100% + 36px)) !important;
+        }
+
+        .units-drawer-body {
+            flex: 1;
+            min-width: 0;
+            overflow-y: auto;
+            background: #f8f9fa;
+            padding: 15px;
+        }
+
+        .units-drawer-body .section.units-section {
+            margin-bottom: 0;
+        }
+
+        .units-drawer-tab {
+            width: 36px;
+            flex: 0 0 36px;
+            background: #ffffff;
+            border: 2px solid #000000;
+            border-left: none;
+            color: #495057;
+            font-weight: 600;
+            letter-spacing: 1px;
+            writing-mode: vertical-rl;
+            text-align: center;
+            padding: 20px 0;
+            border-radius: 0 10px 10px 0;
+            cursor: pointer;
+            user-select: none;
+            align-self: flex-start;
+            margin-top: 20px;
+            height: auto;
+        }
+
+        .units-drawer .unit-group-header {
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .units-drawer .add-group-form {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .units-drawer .color-selector {
+            flex-wrap: wrap;
+        }
+
+        .units-drawer .color-option {
+            width: 32px;
+            height: 32px;
+        }
+
         .unit-group {
             margin-bottom: 20px;
             padding: 15px;
@@ -176,6 +250,52 @@
 
         .small-btn:hover {
             background: #5a6268;
+        }
+
+        .unit-group-controls .small-btn {
+            padding: 3.6px 7px;
+            font-size: 0.61em;
+        }
+
+        .small-btn.dark {
+            background: #000000;
+        }
+
+        .small-btn.dark:hover {
+            background: #343a40;
+        }
+
+        .small-btn.danger {
+            background: #dc3545;
+        }
+
+        .small-btn.danger:hover {
+            background: #bb2d3b;
+        }
+
+        .group-name-edit {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 3px 8px;
+            border: 1px dashed #adb5bd;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.2s, border-color 0.2s;
+        }
+
+        .group-name-edit:hover {
+            background: #e9ecef;
+            border-color: #495057;
+        }
+
+        .group-name-edit .edit-icon {
+            font-size: 0.8em;
+            opacity: 0.6;
+        }
+
+        .group-name-edit:hover .edit-icon {
+            opacity: 1;
         }
 
         .add-group-form {
@@ -861,6 +981,62 @@
             min-height: 60px;
         }
 
+        .notes-input {
+            display: block;
+            width: 100%;
+            box-sizing: border-box;
+            min-height: 60px;
+            padding: 15px;
+            font-family: inherit;
+            font-size: 1.3em;
+            font-style: italic;
+            color: #495057;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border: 2px solid #dee2e6;
+            resize: vertical;
+        }
+
+        #notesDisplay {
+            display: none;
+        }
+
+        .screenshot-timestamp {
+            display: none;
+            text-align: center;
+            font-size: 1em;
+            color: #495057;
+            margin-bottom: 10px;
+        }
+
+        .settings-island {
+            width: 100%;
+            max-width: 95vw;
+            margin-top: 40px;
+            padding: 20px;
+            background: #ffffff;
+            border: 3px dashed #495057;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+        }
+
+        .settings-island-label {
+            text-align: center;
+            font-size: 0.85em;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            color: #6c757d;
+        }
+
+        .settings-island .product-section {
+            margin-top: 15px;
+        }
+
+        .settings-island .station-management {
+            margin-top: 20px;
+        }
+
         .controls {
             margin-top: 30px;
             display: flex;
@@ -1141,7 +1317,11 @@
         }
 
         .screenshot-button {
-            padding: 12px 24px;
+            position: absolute;
+            top: 12px;
+            right: 20px;
+            z-index: 10;
+            padding: 8px 18px;
             background: #212529;
             color: white;
             border: none;
@@ -1176,9 +1356,24 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 </head>
 <body>
+    <aside class="units-drawer" id="unitsDrawer">
+        <div class="units-drawer-body">
+            <div class="section units-section">
+                <div style="width: 100%;">
+                    <h2>Available Units</h2>
+                    <div id="unitGroups"></div>
+                </div>
+            </div>
+        </div>
+        <div class="units-drawer-tab">Units &amp; Groups</div>
+    </aside>
+
+    <button class="screenshot-button" onclick="takeScreenshot()">📸 Take Screenshot</button>
+
     <div class="container">
         <div class="header">
             <h1 class="title">Peregrine Catheter Build Status</h1>
+            <div class="screenshot-timestamp" id="screenshotTimestamp"></div>
             <div class="header-legends">
                 <div class="group-legend" id="groupLegend"></div>
                 <div class="status-legend" id="statusLegend"></div>
@@ -1187,6 +1382,7 @@
         
         <div class="content">
             <div class="notes-display-section">
+                <textarea class="notes-input" id="globalNotes" placeholder="Enter notes..."></textarea>
                 <div class="notes-display" id="notesDisplay"></div>
             </div>
 
@@ -1201,19 +1397,27 @@
                 <div class="stations-list" id="stationsList2">
                 </div>
             </div>
-
-            <div class="section units-section">
-                <div style="width: 100%;">
-                    <h2>Available Units</h2>
-                    <div id="unitGroups"></div>
-                </div>
-            </div>
         </div>
 
-        <div class="notes-section">
-            <h3>Notes</h3>
-            <textarea id="globalNotes" placeholder="Enter notes..."></textarea>
+        <svg id="arrowContainer" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5;">
+            <defs>
+                <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                    <polygon points="0 0, 10 3, 0 6" fill="#ffd700" fill-opacity="0.5" />
+                </marker>
+            </defs>
+        </svg>
+
+        <div class="selection-toolbar" id="selectionToolbar">
+            <span class="selection-toolbar-text" id="toolbarText"><span id="selectedCount">0</span> units selected</span>
+            <button class="toolbar-btn grey" id="editSelectionBtn" onclick="openSelectionModal()" style="display: none;">✏️ Edit Selection</button>
+            <button class="toolbar-btn" id="stackBtn" onclick="stackSelectedUnits()" style="display: none;">📚 Stack Units</button>
+            <button class="toolbar-btn orange" id="unstackBtn" onclick="unstackClickedStack()" style="display: none;">📂 Unstack</button>
+            <button class="toolbar-btn danger" onclick="clearSelection()">✕ Clear Selection</button>
         </div>
+    </div>
+
+    <div class="settings-island">
+        <div class="settings-island-label">Settings &amp; Controls &mdash; not included in screenshots</div>
 
         <div class="product-section">
             <h3>Product</h3>
@@ -1245,25 +1449,8 @@
             </div>
         </div>
 
-        <svg id="arrowContainer" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5;">
-            <defs>
-                <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
-                    <polygon points="0 0, 10 3, 0 6" fill="#ffd700" fill-opacity="0.5" />
-                </marker>
-            </defs>
-        </svg>
-
         <div class="controls">
             <button class="reset-button" onclick="resetAssignments()">Reset All</button>
-            <button class="screenshot-button" onclick="takeScreenshot()">📸 Take Screenshot</button>
-        </div>
-        
-        <div class="selection-toolbar" id="selectionToolbar">
-            <span class="selection-toolbar-text" id="toolbarText"><span id="selectedCount">0</span> units selected</span>
-            <button class="toolbar-btn grey" id="editSelectionBtn" onclick="openSelectionModal()" style="display: none;">✏️ Edit Selection</button>
-            <button class="toolbar-btn" id="stackBtn" onclick="stackSelectedUnits()" style="display: none;">📚 Stack Units</button>
-            <button class="toolbar-btn orange" id="unstackBtn" onclick="unstackClickedStack()" style="display: none;">📂 Unstack</button>
-            <button class="toolbar-btn danger" onclick="clearSelection()">✕ Clear Selection</button>
         </div>
     </div>
 
@@ -1413,7 +1600,7 @@
                     const productTitle = getProductTitle();
                     mainTitle = productTitle;
 
-                    if ((product.extraSections || []).length > 0 || product.shaftSplit) {
+                    if ((product.extraSections || []).length > 0 || product.shaftSplit || product.backendSplit) {
                         buildDefaultSectionGroups(product);
                     } else {
                         if (state.sectionGroups) {
@@ -1558,33 +1745,41 @@
             },
             'broadway': {
                 title: 'Broadway Build Status',
-                sectionNames: { shaft: '1', backend: '2' },
+                sectionNames: { shaft: 'Shaft', backend: 'Backend' },
+                backendSplit: 10,
                 shaft: [
-                    'Pre-Assembly',
-                    'Soldering Ring-To-Shaft',
-                    'Shaft Assembly',
-                    'Coil Pipe Termination',
-                    'Shaft Integration',
-                    'Pre-Tensioning',
-                    'Fiber Integration',
-                    'Initial IPT',
-                    'WC Sleeve Install',
-                    'Tip Cavity Lengthening'
+                    '100 CPS-CP Weld',
+                    '200 Sleeve Bonding',
+                    '300 CPS-STR Weld',
+                    '400 Shaft Insert Gluing',
+                    '500 CP-AP Weld',
+                    '600 Control Ring Install and Coining',
+                    '700 Pull Wire Crimping',
+                    '800 Chassis Integration',
+                    '900 Pull Wire Tensioning',
+                    '1000 SS Fiber Integration'
                 ],
                 backend: [
-                    'Tip Potting',
-                    'Final Assembly',
-                    'Final IPT',
-                    'Bubble Leak test',
-                    'Needle Path Testing',
-                    'Phantom Image Testing',
-                    'High Pot Testing',
-                    'Camera and Light Inspection',
-                    'Electrical Capacitance Transducer Test',
-                    'Working Channel and Final Inspection',
-                    'Labeling',
-                    'Packaging',
-                    'Final Confirmation'
+                    '1100 TCE Install',
+                    '1200 Cable Routing',
+                    '1300 Backend Assembly',
+                    '1400 Tip Potting',
+                    '1500 AJ Jacket Install',
+                    '1600 AJ Jacket Weld',
+                    '1700 IPT',
+                    '1900 ACF Bonding',
+                    '2000 Pad Board Sealing',
+                    '2100 Cover Integration',
+                    '2200 TCE Weld',
+                    '2300 Reprocessing Cap Crimping',
+                    '2400 Bubble Leak Test',
+                    '2500 Hipot Test',
+                    '2600 Transducer Functionality Test',
+                    '2700 Power and Image Testing',
+                    '2800 Final Inspection',
+                    '2900 Authentication',
+                    '3000 Fiber Network Test',
+                    '3100 Labeling and Packaging'
                 ]
             },
             'odyssey': {
@@ -1719,6 +1914,10 @@
                 sgId++;
             }
             sectionGroups.push({ id: sgId, name: product.sectionNames.backend, listId: `stationsList${sgId}` });
+            if (product.backendSplit) {
+                sgId++;
+                sectionGroups.push({ id: sgId, name: product.sectionNames.backend + ' (continued)', listId: `stationsList${sgId}`, backendContinued: true });
+            }
             sectionGroupCounter = sgId + 1;
         }
 
@@ -1730,10 +1929,13 @@
             const shaftGroup = sectionGroups.find(sg => sg.name === product.sectionNames.shaft && !sg.shaftContinued);
             const shaftContGroup = sectionGroups.find(sg => sg.shaftContinued);
             const backendGroup = sectionGroups.find(sg => sg.name === product.sectionNames.backend);
+            const backendContGroup = sectionGroups.find(sg => sg.backendContinued);
+            const backendSplit = product.backendSplit || product.backend.length;
             const split = product.shaftSplit || product.shaft.length;
             product.shaft.slice(0, split).forEach(name => createStation(name, shaftGroup?.listId || 'stationsList1'));
             product.shaft.slice(split).forEach(name => createStation(name, shaftContGroup?.listId || shaftGroup?.listId || 'stationsList1'));
-            product.backend.forEach(name => createStation(name, backendGroup?.listId || 'stationsList2'));
+            product.backend.slice(0, backendSplit).forEach(name => createStation(name, backendGroup?.listId || 'stationsList2'));
+            product.backend.slice(backendSplit).forEach(name => createStation(name, backendContGroup?.listId || backendGroup?.listId || 'stationsList2'));
         }
 
         function getStationNames() {
@@ -1753,7 +1955,7 @@
             saveLocked = true;
 
             const product = productStations[currentProduct] || productStations['peregrine-catheter'];
-            if ((product.extraSections || []).length > 0 || product.shaftSplit) {
+            if ((product.extraSections || []).length > 0 || product.shaftSplit || product.backendSplit) {
                 buildDefaultSectionGroups(product);
             }
 
@@ -2032,9 +2234,16 @@
                 groupTitle.className = 'unit-group-title';
                 
                 const nameSpan = document.createElement('span');
-                nameSpan.textContent = group.name;
-                nameSpan.style.color = group.color;
-                nameSpan.style.cursor = 'pointer';
+                nameSpan.className = 'group-name-edit';
+                nameSpan.title = 'Click to rename group';
+                const nameText = document.createElement('span');
+                nameText.textContent = group.name;
+                nameText.style.color = '#000000';
+                const editIcon = document.createElement('span');
+                editIcon.className = 'edit-icon';
+                editIcon.textContent = '✏️';
+                nameSpan.appendChild(nameText);
+                nameSpan.appendChild(editIcon);
                 nameSpan.onclick = () => editGroupName(index);
                 
                 const qtySpan = document.createElement('span');
@@ -2050,7 +2259,7 @@
                 controls.className = 'unit-group-controls';
                 
                 const addBtn = document.createElement('button');
-                addBtn.className = 'small-btn';
+                addBtn.className = 'small-btn dark';
                 addBtn.textContent = '+ Add Unit';
                 addBtn.onclick = () => addUnitToGroup(index);
                 
@@ -2060,7 +2269,7 @@
                 editGroupBtn.onclick = () => openGroupModal(index);
                 
                 const removeBtn = document.createElement('button');
-                removeBtn.className = 'small-btn';
+                removeBtn.className = 'small-btn danger';
                 removeBtn.textContent = 'Remove Group';
                 removeBtn.onclick = () => removeUnitGroup(index);
                 
@@ -3766,7 +3975,7 @@
             
             const product = productStations[currentProduct] || productStations['peregrine-catheter'];
             
-            if ((product.extraSections || []).length > 0 || product.shaftSplit) {
+            if ((product.extraSections || []).length > 0 || product.shaftSplit || product.backendSplit) {
                 buildDefaultSectionGroups(product);
             } else {
                 applyProductSectionNames(product);
@@ -3790,7 +3999,7 @@
                     Object.assign(unitData, savedProductState.unitData);
                 }
                 
-                if (savedProductState.sectionGroups && !((product.extraSections || []).length > 0 || product.shaftSplit)) {
+                if (savedProductState.sectionGroups && !((product.extraSections || []).length > 0 || product.shaftSplit || product.backendSplit)) {
                     sectionGroups.length = 0;
                     sectionGroups.push(...savedProductState.sectionGroups);
                     applyProductSectionNames(product);
@@ -4038,6 +4247,27 @@
             if (stationManagement) stationManagement.style.display = 'none';
             screenshotButton.style.display = 'none';
             
+            const notesInput = document.getElementById('globalNotes');
+            const notesDisplay = document.getElementById('notesDisplay');
+            const timestampEl = document.getElementById('screenshotTimestamp');
+            notesDisplay.textContent = notesInput.value;
+            notesInput.style.display = 'none';
+            notesDisplay.style.display = notesInput.value.trim() ? 'block' : 'none';
+            timestampEl.textContent = new Date().toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+            timestampEl.style.display = 'block';
+            const textWidth = el => {
+                const range = document.createRange();
+                range.selectNodeContents(el);
+                return range.getBoundingClientRect().width;
+            };
+            timestampEl.style.fontSize = '';
+            const titleWidth = textWidth(document.querySelector('.title'));
+            const stampWidth = textWidth(timestampEl);
+            if (titleWidth && stampWidth) {
+                const baseSize = parseFloat(getComputedStyle(timestampEl).fontSize);
+                timestampEl.style.fontSize = (baseSize * titleWidth / stampWidth) + 'px';
+            }
+            
             await new Promise(resolve => setTimeout(resolve, 50));
             
             drawAllPlanArrows();
@@ -4089,12 +4319,42 @@
                 if (productSection) productSection.style.display = '';
                 if (stationManagement) stationManagement.style.display = '';
                 screenshotButton.style.display = '';
+                notesInput.style.display = '';
+                notesDisplay.style.display = '';
+                timestampEl.style.display = '';
+                timestampEl.style.fontSize = '';
                 svg.style.display = '';
                 document.body.style.overflow = originalOverflow;
                 window.scrollTo(0, originalScrollY);
                 drawAllPlanArrows();
             }
         }
+
+        (function setupUnitsDrawer() {
+            const drawer = document.getElementById('unitsDrawer');
+            let dragging = false;
+            const endDrag = () => {
+                dragging = false;
+                drawer.classList.remove('force-closed', 'open');
+            };
+            document.addEventListener('dragstart', e => {
+                if (!e.target.closest || !e.target.closest('.unit, .unit-stack')) return;
+                dragging = true;
+                setTimeout(() => { if (dragging) drawer.classList.add('force-closed'); }, 0);
+            }, true);
+            drawer.addEventListener('dragenter', () => {
+                if (!dragging) return;
+                drawer.classList.remove('force-closed');
+                drawer.classList.add('open');
+            });
+            drawer.addEventListener('dragleave', e => {
+                if (!dragging || drawer.contains(e.relatedTarget)) return;
+                drawer.classList.remove('open');
+                drawer.classList.add('force-closed');
+            });
+            document.addEventListener('dragend', endDrag, true);
+            document.addEventListener('drop', () => setTimeout(endDrag, 0), true);
+        })();
 
         initializeApp();
         initializeSelectionBox();
