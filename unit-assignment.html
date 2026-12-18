@@ -743,23 +743,23 @@
         .checkbox-group {
             display: flex;
             align-items: center;
-            gap: 10px;
-            padding: 15px;
+            gap: 8px;
+            padding: 6px 10px;
             background: #f8f9fa;
             border-radius: 6px;
-            border: 2px solid #dee2e6;
+            border: 1px solid #dee2e6;
         }
 
         .checkbox-group input[type="checkbox"] {
-            width: 20px;
-            height: 20px;
+            width: 14px;
+            height: 14px;
             cursor: pointer;
         }
 
         .checkbox-group label {
             font-weight: 600;
             color: #495057;
-            font-size: 1em;
+            font-size: 0.85em;
             cursor: pointer;
             margin: 0;
         }
@@ -1471,6 +1471,10 @@
                         <div class="unit-checkboxes" id="unitCheckboxes"></div>
                     </div>
                 </div>
+                <div class="form-group" id="unitNameGroup" style="display: none;">
+                    <label for="unitName">Unit Name / Number</label>
+                    <input type="text" id="unitName" maxlength="8" placeholder="Custom name">
+                </div>
                 <div class="checkbox-group">
                     <input type="checkbox" id="unitWaitEngineer">
                     <label for="unitWaitEngineer">Wait for Engineer 🛑</label>
@@ -2094,6 +2098,18 @@
             { name: 'Lime Green', value: '#32cd32' }
         ];
 
+        function getUnitLabel(unitId) {
+            return (unitData[unitId] && unitData[unitId].name) || unitId.split('-')[1];
+        }
+
+        function setUnitLabel(unitElement, unitId) {
+            const label = getUnitLabel(unitId);
+            const textNode = Array.from(unitElement.childNodes).find(n => n.nodeType === Node.TEXT_NODE);
+            if (textNode) textNode.nodeValue = label;
+            else unitElement.insertBefore(document.createTextNode(label), unitElement.firstChild);
+            unitElement.style.fontSize = label.length > 4 ? '10px' : label.length > 2 ? '12px' : '';
+        }
+
         function createUnitGroup(name, color) {
             const group = {
                 id: groupCounter++,
@@ -2118,8 +2134,7 @@
                 group.units.forEach(unitId => {
                     const unitElement = document.getElementById(`unit-${unitId}`);
                     if (unitElement) {
-                        const unitNumber = unitId.split('-')[1];
-                        let tooltipText = `${group.name} - Unit ${unitNumber}`;
+                        let tooltipText = `${group.name} - Unit ${getUnitLabel(unitId)}`;
                         if (unitData[unitId] && unitData[unitId].notes) {
                             tooltipText += `\nNotes: ${unitData[unitId].notes}`;
                         }
@@ -2289,17 +2304,16 @@
                         return;
                     }
                     
-                    const unitNumber = unitId.split('-')[1];
                     const unit = document.createElement('div');
                     unit.className = 'unit';
                     unit.draggable = true;
                     unit.id = `unit-${unitId}`;
-                    unit.textContent = unitNumber;
                     unit.style.background = group.color;
                     unit.dataset.groupId = group.id;
                     unit.dataset.unitId = unitId;
+                    setUnitLabel(unit, unitId);
                     
-                    let tooltipText = `${group.name} - Unit ${unitNumber}`;
+                    let tooltipText = `${group.name} - Unit ${getUnitLabel(unitId)}`;
                     if (unitData[unitId] && unitData[unitId].notes) {
                         tooltipText += `\nNotes: ${unitData[unitId].notes}`;
                     }
@@ -3062,7 +3076,7 @@
 
                 const label = document.createElement('label');
                 label.htmlFor = `unit-select-${unitId}`;
-                label.textContent = groupName ? `Unit ${unitNum} (${groupName})` : `Unit ${unitNum}`;
+                label.textContent = groupName ? `Unit ${getUnitLabel(unitId)} (${groupName})` : `Unit ${getUnitLabel(unitId)}`;
 
                 checkboxItem.appendChild(checkbox);
                 checkboxItem.appendChild(label);
@@ -3221,9 +3235,9 @@
                 newUnit.className = 'unit';
                 newUnit.draggable = true;
                 newUnit.id = `unit-${unitId}`;
-                newUnit.textContent = unitId.split('-')[1];
                 newUnit.dataset.groupId = groupId;
                 newUnit.dataset.unitId = unitId;
+                setUnitLabel(newUnit, unitId);
                 
                 const group = unitGroups.find(g => g.id == groupId);
                 if (group) {
@@ -3234,7 +3248,7 @@
                 }
                 
                 // Add tooltip
-                let tooltipText = group ? `${group.name} - Unit ${unitId.split('-')[1]}` : `Unit ${unitId.split('-')[1]}`;
+                let tooltipText = group ? `${group.name} - Unit ${getUnitLabel(unitId)}` : `Unit ${getUnitLabel(unitId)}`;
                 if (unitData[unitId] && unitData[unitId].notes) {
                     tooltipText += `\n Notes: ${unitData[unitId].notes}`;
                 }
@@ -3324,7 +3338,7 @@
             const group = unitGroups.find(g => g.id == groupId);
             const groupName = group ? group.name : 'Unknown';
             
-            unitNumber.textContent = `${unitNum} (${groupName})`;
+            unitNumber.textContent = `${getUnitLabel(unitId)} (${groupName})`;
             
             if (!unitData[unitId]) {
                 unitData[unitId] = {
@@ -3338,6 +3352,9 @@
             }
             
             const data = unitData[unitId];
+            document.getElementById('unitNameGroup').style.display = '';
+            document.getElementById('unitName').value = data.name || '';
+            document.getElementById('unitName').placeholder = unitNum;
             document.getElementById('unitNotes').value = data.notes || '';
             document.getElementById('unitHot').checked = data.hot || false;
             document.getElementById('unitComplete').checked = data.complete || false;
@@ -3379,7 +3396,7 @@
                 
                 const label = document.createElement('label');
                 label.htmlFor = `unit-select-${unitId}`;
-                label.textContent = `Unit ${unitNum}`;
+                label.textContent = `Unit ${getUnitLabel(unitId)}`;
                 
                 checkboxItem.appendChild(checkbox);
                 checkboxItem.appendChild(label);
@@ -3404,6 +3421,7 @@
             modal.classList.remove('active');
             const unitSelectionContainer = document.getElementById('unitSelectionContainer');
             unitSelectionContainer.style.display = 'none';
+            document.getElementById('unitNameGroup').style.display = 'none';
             currentEditingUnit = null;
             currentEditingGroup = null;
             currentSelectionIds = [];
@@ -3430,8 +3448,9 @@
             unitElement.classList.remove('complete');
             
             const groupId = unitId.split('-')[0];
-            const unitNumber = unitId.split('-')[1];
+            const unitNumber = getUnitLabel(unitId);
             const group = unitGroups.find(g => g.id == groupId);
+            setUnitLabel(unitElement, unitId);
             
             let tooltipText = group ? `${group.name} - Unit ${unitNumber}` : `Unit ${unitNumber}`;
             if (data.notes) {
@@ -3490,7 +3509,7 @@
                     const selectedUnitIds = Array.from(selectedCheckboxes).map(cb => cb.value);
                     
                     selectedUnitIds.forEach(unitId => {
-                        unitData[unitId] = { ...formData };
+                        unitData[unitId] = { ...formData, name: unitData[unitId]?.name || '' };
                         const unitElement = document.getElementById(`unit-${unitId}`);
                         if (unitElement) {
                             updateUnitAppearance(unitElement, unitId);
@@ -3502,14 +3521,14 @@
                 const selectedUnitIds = Array.from(selectedCheckboxes).map(cb => cb.value);
                 
                 selectedUnitIds.forEach(unitId => {
-                    unitData[unitId] = { ...formData };
+                    unitData[unitId] = { ...formData, name: unitData[unitId]?.name || '' };
                     const unitElement = document.getElementById(`unit-${unitId}`);
                     if (unitElement) {
                         updateUnitAppearance(unitElement, unitId);
                     }
                 });
             } else if (currentEditingUnit) {
-                unitData[currentEditingUnit] = formData;
+                unitData[currentEditingUnit] = { ...formData, name: document.getElementById('unitName').value.trim() };
                 const unitElement = document.getElementById(`unit-${currentEditingUnit}`);
                 if (unitElement) {
                     updateUnitAppearance(unitElement, currentEditingUnit);
@@ -3525,6 +3544,7 @@
             if (!currentEditingUnit) return;
             
             const clearedData = {
+                name: unitData[currentEditingUnit]?.name || '',
                 notes: '',
                 hot: false,
                 complete: false,
